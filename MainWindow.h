@@ -1,6 +1,8 @@
 #pragma once
 #include <QMainWindow>
 #include <QString>
+#include <QPointer>
+#include <QVariantAnimation>
 #include "TaskHeap.h"
 #include "CompletedLog.h"
 
@@ -29,12 +31,16 @@ private:
     void saveAll();
     void refresh();
     void refreshReport();
+    void flashRow(int id);
 
     TaskHeap heap;
     CompletedLog log;
     int nextId = 1;
+    int flashId = -1;
     QString taskFile;
     QString logFile;
+
+    QPointer<QVariantAnimation> flashAnim;
 
     QLabel* topBanner;
     QLineEdit* titleEdit;
