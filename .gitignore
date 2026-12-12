@@ -1,0 +1,13 @@
+# Qt Creator & qmake generated files
+*.pro.user*
+Makefile*
+build-*
+moc_*
+ui_*
+qrc_*
+
+# Compiled object files & binaries
+*.o
+*.obj
+*.exe
+TaskScheduler
