@@ -12,6 +12,7 @@ class QComboBox;
 class QDateEdit;
 class QPushButton;
 class QTableWidget;
+class QProgressBar;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -23,6 +24,7 @@ private slots:
     void addTask();
     void completeTop();
     void updateSelected();
+    void deleteSelected();
     void searchTask();
 
 private:
@@ -49,9 +51,15 @@ private:
     QPushButton* addButton;
     QPushButton* completeButton;
     QPushButton* updateButton;
+    QPushButton* deleteButton;
     QLineEdit* searchEdit;
     QPushButton* searchButton;
     QTableWidget* activeTable;
     QTableWidget* doneTable;
     QLabel* reportLabel;
+
+    QWidget* cat;
+    QProgressBar* gauge;
+    QLabel* moodLabel;
+    QLabel* infoLabel;
 };

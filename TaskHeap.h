@@ -88,6 +88,23 @@ public:
         return true;
     }
 
+    // O(log n): delete any task by id
+    bool remove(int id) {
+        auto it = pos.find(id);
+        if (it == pos.end()) return false;
+        int i = it->second;
+        int last = heap.size() - 1;
+        swapNodes(i, last);
+        pos.erase(id);
+        heap.pop_back();
+        if (i < (int)heap.size()) {
+            int movedId = heap[i].id;
+            heapifyUp(i);
+            heapifyDown(pos[movedId]);
+        }
+        return true;
+    }
+
     int size() const { return heap.size(); }
     bool empty() const { return heap.empty(); }
 
