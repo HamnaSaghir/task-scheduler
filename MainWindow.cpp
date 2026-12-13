@@ -98,16 +98,33 @@ QTableWidget* makeTable(const QStringList& headers) {
 
 // one fade tool for every panel, so the whole app moves at the same pace
 void fadeIn(QWidget* w, int ms = 450, int delay = 0) {
+    // A fading panel inside another fading panel makes Qt paint the same widget twice at
+    // once ("a paint device can only be painted by one painter"), which is what froze the
+    // tabs. So skip a fade when one is already running above or below this widget.
+    for (QWidget* p = w->parentWidget(); p; p = p->parentWidget())
+        if (p->graphicsEffect()) return;
+    for (QWidget* c : w->findChildren<QWidget*>())
+        if (c->graphicsEffect()) return;
+
     auto* fx = qobject_cast<QGraphicsOpacityEffect*>(w->graphicsEffect());
     if (!fx) {
         fx = new QGraphicsOpacityEffect(w);
         w->setGraphicsEffect(fx);
     }
+    QPointer<QGraphicsOpacityEffect> guard(fx);
     auto* a = new QPropertyAnimation(fx, "opacity", fx);
     a->setDuration(ms);
     a->setStartValue(0.0);
     a->setEndValue(1.0);
     a->setEasingCurve(QEasingCurve::OutCubic);
+
+    // when the fade is done, take the effect off again so the panel paints normally
+    QObject::connect(a, &QPropertyAnimation::finished, w, [w, guard]() {
+        QTimer::singleShot(0, w, [w, guard]() {
+            if (guard && w->graphicsEffect() == guard.data()) w->setGraphicsEffect(nullptr);
+        });
+    });
+
     if (delay > 0) {
         QTimer::singleShot(delay, a, [a]() { a->start(QAbstractAnimation::DeleteWhenStopped); });
     } else {
@@ -130,7 +147,8 @@ public:
                 cloudsX[i] += 0.004 + 0.0015 * i;
                 if (cloudsX[i] > 1.25) cloudsX[i] -= 1.5;
             }
-            update();
+            if (frame) update(QRegion(rect()).subtracted(QRegion(frame->geometry())));
+            else update();
         });
         t->start();
     }
@@ -299,7 +317,6 @@ public:
         a->setLoopCount(-1);
         connect(a, &QVariantAnimation::valueChanged, this, [this](const QVariant& v) {
             phase = v.toDouble();
-            update();
         });
         a->start();
 
