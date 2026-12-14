@@ -54,4 +54,14 @@ public:
         for (Node* cur = top; cur; cur = cur->next) result.push_back(cur->data);
         return result;
     }
+
+    // remove every entry (used by the Reset records button)
+    void clear() {
+        while (top) {
+            Node* temp = top;
+            top = top->next;
+            delete temp;
+        }
+        count = 0;
+    }
 };

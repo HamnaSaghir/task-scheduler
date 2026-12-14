@@ -25,6 +25,7 @@ private slots:
     void completeTop();
     void updateSelected();
     void deleteSelected();
+    void resetRecords();
     void searchTask();
 
 private:
@@ -52,6 +53,7 @@ private:
     QPushButton* completeButton;
     QPushButton* updateButton;
     QPushButton* deleteButton;
+    QPushButton* resetButton;
     QLineEdit* searchEdit;
     QPushButton* searchButton;
     QTableWidget* activeTable;

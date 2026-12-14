@@ -801,10 +801,14 @@ void MainWindow::buildUi() {
     deleteButton = new QPushButton("Delete selected");
     deleteButton->setObjectName("danger");
     deleteButton->setCursor(Qt::PointingHandCursor);
+    resetButton = new QPushButton("Reset records");
+    resetButton->setObjectName("danger");
+    resetButton->setCursor(Qt::PointingHandCursor);
     actionLayout->addWidget(completeButton);
     actionLayout->addWidget(updateButton);
     actionLayout->addWidget(deleteButton);
     actionLayout->addStretch();
+    actionLayout->addWidget(resetButton);
     mainCol->addLayout(actionLayout);
 
     // tabs that look like little files
@@ -837,6 +841,7 @@ void MainWindow::buildUi() {
     connect(completeButton, &QPushButton::clicked, this, &MainWindow::completeTop);
     connect(updateButton, &QPushButton::clicked, this, &MainWindow::updateSelected);
     connect(deleteButton, &QPushButton::clicked, this, &MainWindow::deleteSelected);
+    connect(resetButton, &QPushButton::clicked, this, &MainWindow::resetRecords);
     connect(searchButton, &QPushButton::clicked, this, &MainWindow::searchTask);
     connect(searchEdit, &QLineEdit::returnPressed, this, &MainWindow::searchTask);
 
@@ -1182,6 +1187,27 @@ void MainWindow::updateSelected() {
         refresh();
         statusBar()->showMessage(QString("Task %1 updated").arg(id), 4000);
     }
+}
+
+// clears the completed list and the report; active tasks are not touched
+void MainWindow::resetRecords() {
+    if (log.empty()) {
+        QMessageBox::information(this, "Nothing to reset", "There are no completed records yet.");
+        return;
+    }
+    QMessageBox::StandardButton answer = QMessageBox::question(
+        this, "Reset records",
+        "Delete all completed records and the report?\nYour active tasks stay as they are. "
+        "This cannot be undone.",
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+    if (answer != QMessageBox::Yes) return;
+
+    log.clear();
+    nextId = 1;
+    for (const Task& t : heap.getAllTasks()) nextId = std::max(nextId, t.id + 1);
+    saveAll();
+    refresh();
+    statusBar()->showMessage("All completed records cleared", 4000);
 }
 
 void MainWindow::deleteSelected() {
